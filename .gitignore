@@ -1,0 +1,15 @@
+# West workspace (Zephyr and modules are fetched by `west update`)
+/.west/
+/external/
+
+# Build outputs
+/build*/
+/twister-out*/
+
+# Tools and editors
+.ccache/
+.cache/
+.vscode/
+.idea/
+.DS_Store
+__pycache__/
