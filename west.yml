@@ -1,0 +1,11 @@
+manifest:
+  self:
+    path: smart-ci
+
+  projects:
+    - name: zephyr
+      url: "https://github.com/zephyrproject-rtos/zephyr"
+      revision: v4.5.0
+      import:
+        name-allowlist:
+          - hal_espressif
