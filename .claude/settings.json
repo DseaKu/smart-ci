@@ -22,10 +22,7 @@
       "Edit(./docs/*.md)",
       "Edit(./docs/adr/**)",
       "Edit(./CLAUDE.md)",
-      "Edit(./.claude/**)",
-      "Bash(git commit:*)",
-      "Bash(git push:*)",
-      "Bash(git tag:*)"
+      "Edit(./.claude/**)"
     ]
   }
 }
