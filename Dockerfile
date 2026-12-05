@@ -14,3 +14,12 @@ RUN apt-get update \
 RUN python3 -m venv /opt/venv
 ENV PATH=/opt/venv/bin:$PATH
 RUN pip install --no-cache-dir west==1.5.0
+
+ARG ZEPHYR_SDK_VERSION=1.0.1
+
+RUN wget -q \
+https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v${ZEPHYR_SDK_VERSION}/zephyr-sdk-${ZEPHYR_SDK_VERSION}_linux-$(uname -m)_minimal.tar.xz \
+-O /tmp/sdk.tar.xz \
+&& tar -xf /tmp/sdk.tar.xz -C /opt \
+&& rm /tmp/sdk.tar.xz
+
