@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>smart-ci Learning Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study notes, calm and exact
+   IDEA a metro map: Phase 1 is one line, each lesson is a station
+   PICTURE the Phase 1 line with all stations, done ones filled, next one hollow
+   COLOUR white ground, black ink, line red, blue for commands, amber for gotchas
+   TYPE Figtree 800 titles + Figtree text
+   LAYOUT title over the full-width line; below, one station card per lesson in two columns, one on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#e9edf2);--mute:light-dark(#5b6470,#9aa4b1);--rule:light-dark(#e3e6ea,#262c35);--card:light-dark(#f6f7f9,#151a21);--red:#e6261f;--blue:light-dark(#0a5cff,#5b93ff);--amber:#ffb400;--green:#00a05a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;font-weight:800;text-wrap:balance}
+.lede{color:var(--mute);margin:0;max-width:62ch}
+.fig{position:relative;height:220px;margin-top:24px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.nav{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;margin-top:8px}
+.nav a{flex:none;color:var(--ink);text-decoration:none;border:1px solid var(--rule);border-radius:999px;padding:6px 12px;font-size:14px}
+.nav a:hover{border-color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.st{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:20px 22px;scroll-margin-top:16px}
+.st h2{display:flex;align-items:center;gap:12px;font-size:22px;line-height:1.15;margin:0 0 10px;font-weight:800}
+.dot{flex:none;width:30px;height:30px;border-radius:50%;border:5px solid var(--red);background:var(--bg);display:grid;place-items:center;font-size:13px;font-weight:800}
+.st p{margin:0 0 10px}
+.st ul{margin:0 0 10px;padding-left:20px}
+.st li{margin:3px 0}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:6px;margin:6px 6px 4px 0}
+.cmd{background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue)}
+.gotcha{background:color-mix(in srgb,var(--amber) 22%,transparent);color:light-dark(#7a5200,#ffcc4d)}
+pre{background:light-dark(#0e1116,#05070a);color:#e9edf2;border-radius:10px;padding:12px 14px;margin:6px 0 10px;font-size:14px;line-height:1.45;overflow-x:auto}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;overflow-wrap:anywhere}
+p code,li code{background:var(--rule);padding:1px 5px;border-radius:4px}
+.next{border:2px dashed var(--red);background:transparent}
+.next .dot{background:transparent;border-style:dashed}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--rule)}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.fig{height:180px}}
+</style>
+</head>
+<body>
+<section class="band">
+<div class="wrap">
+<h1>smart-ci Learning Log, Phase 1</h1>
+<p class="lede">What I learned while building a reproducible Zephyr build for the ESP32-C3. Each station is one lesson, with the key commands and the traps that I hit.</p>
+<div class="fig"><svg id="map" role="img" aria-label="Phase 1 metro line with lesson stations"></svg></div>
+<nav class="nav" id="nav"></nav>
+</div>
+</section>
+<section class="band" style="padding-top:0">
+<div class="wrap grid" id="cards"></div>
+</div>
+</section>
+<footer class="band"><div class="wrap">Project: github.com/DseaKu/smart-ci · Board: ESP32-C3 SuperMini · Build host: Poco F1 (aarch64) · Zephyr v4.5.0 · SDK 1.0.1</div></footer>
+<script>
+{
+const L=[
+{id:"docs",s:"Docs as code",body:`<p>All docs are Markdown in the repo and change in the same commit as the code. An <b>ADR</b> (Architecture Decision Record) records one decision: context, decision, alternatives, consequences.</p><p><b>Conventional Commits</b>: <code>type(scope): summary</code>. <code>feat</code> raises the minor version, <code>fix</code> the patch version, <code>chore</code>/<code>docs</code>/<code>build</code> change nothing.</p><span class="tag gotcha">Trap</span> A formatter change and a content change in one commit make a huge, unreadable diff. Commit them separately.`},
+{id:"pin",s:"Pinning",body:`<p>A branch (<code>main</code>) moves every day: builds are not <b>reproducible</b>. A tag is a name and can be moved. A commit SHA is a hash of the content: it is <b>immutable</b>, the strictest pin.</p><p>Docker uses the same idea: a tag such as <code>ubuntu:24.04</code> can move, a <b>digest</b> (<code>@sha256:…</code>) cannot.</p>`},
+{id:"west",s:"West manifest",body:`<p><b>west</b> is Zephyr's meta-tool. <code>west.yml</code> lists repositories and revisions, like a lock file.</p><pre><code>manifest:
+  self:
+    path: smart-ci          # folder name, not a full path
+  projects:
+    - name: zephyr
+      url: "https://github.com/zephyrproject-rtos/zephyr"
+      revision: v4.5.0      # tags start with "v"
+      import:
+        name-allowlist:
+          - hal_espressif</code></pre><p>The workspace is the <b>parent</b> folder of the repo (T2 topology). Zephyr pins <code>hal_espressif</code> by SHA: a <b>transitive pin</b>.</p><span class="tag cmd">Commands</span> <code>west init -l smart-ci</code>, <code>west update</code>, <code>west list</code><br><span class="tag gotcha">Trap</span> A typo such as <code>name-allowlsit</code> gives no error. West then imports all 50+ modules.`},
+{id:"key",s:"Deploy key",body:`<p>A deploy key is an SSH key for <b>one repository</b>, read-only. The build host only clones, so it never needs write access. This is the <b>principle of least privilege</b>: a stolen phone can only read this one repo.</p><span class="tag cmd">Commands</span> <code>ssh-keygen -t ed25519</code>, then GitHub → repo Settings → Deploy keys (no write access).<br><span class="tag gotcha">Trap</span> On Alpine-based systems, <code>ssh-keygen</code> is in the package <code>openssh-keygen</code>.`},
+{id:"shell",s:"Shell basics",body:`<ul><li><code>mv a b</code>: if <code>b</code> does not exist, it renames. If <code>b</code> is a folder, it moves <code>a</code> <b>into</b> it.</li><li><code>rmdir</code> deletes only empty folders (safe). <code>rm -r</code> deletes everything: check the path two times.</li><li><code>ls -A</code> shows hidden files (<code>.git</code>, <code>.west</code>, <code>.claude</code>).</li><li>A <code>\\</code> must be the <b>last</b> character of a line to continue a command.</li><li>vim: <code>Ctrl-v</code> block selection; <code>:%norm 2x</code> deletes 2 characters on each line.</li></ul><span class="tag gotcha">Trap</span> BusyBox <code>tree</code> knows no options: <code>tree -a</code> reads <code>-a</code> as a folder.`},
+{id:"ctr",s:"Containers",body:`<p>A container shares the <b>kernel</b> of the host. The image supplies the <b>userland</b>: libraries, shell, package manager. It is a normal process, isolated with namespaces and cgroups, so it starts in under a second.</p><pre><code>docker run --rm -it -v ~/projects/smart-ws:/ws -w /ws IMAGE bash
+docker exec -it CONTAINER bash</code></pre><ul><li><code>--rm</code> delete after exit · <code>-i</code> keep stdin open · <code>-t</code> give a terminal</li><li><code>-v host:ctr</code> mount a folder · <code>-w</code> start folder</li></ul><span class="tag gotcha">Trap</span> CI has no terminal: <code>-t</code> fails with "the input device is not a TTY". The image filesystem is not the host filesystem: <code>ls /opt</code> on the host does not show the SDK.`},
+{id:"net",s:"Container network",body:`<p>A container has a private IP (<code>172.17.x.x</code>). To reach the internet, the host must <b>forward</b> the packets and do <b>NAT (masquerade)</b>. In nftables, several tables hook the same step: one <code>drop</code> in any table stops the packet.</p><p>Diagnosis: host reachable, router not → forwarding problem, not DNS. The <code>MASQUERADE</code> counter was 0, so another table dropped the packets.</p><pre><code>sudo nft list ruleset | grep -B3 -A12 "hook forward"
+sudo systemctl reload nftables   # 1. load all rule files
+sudo systemctl restart docker    # 2. add Docker rules again</code></pre><span class="tag gotcha">Trap</span> A config file on disk is not the running config. The order matters: <code>flush ruleset</code> also deletes Docker's rules.`},
+{id:"df",s:"Dockerfile basics",body:`<p>Each instruction makes a cached <b>layer</b>. Unchanged lines reuse the cache, so rebuilds are fast.</p><ul><li><code>FROM ubuntu:24.04@sha256:…</code>: pin the <b>index</b> digest (top line of <code>docker buildx imagetools inspect</code>). Docker selects arm64 or amd64 itself.</li><li>Delete <code>/var/lib/apt/lists/*</code> in the <b>same</b> <code>RUN</code>, or the files stay in the earlier layer.</li><li>Ubuntu 24.04 blocks system pip (PEP 668): use a venv and <code>ENV PATH=/opt/venv/bin:$PATH</code>. <code>$PATH</code> keeps the old folders.</li><li><code>ARG NAME=value</code> is a build variable, used as <code>\${NAME}</code>.</li><li><code>uname -m</code> in the container gives <code>aarch64</code> or <code>x86_64</code>. macOS says <code>arm64</code> for the same CPU.</li></ul>`},
+{id:"sdk",s:"Zephyr SDK",body:`<p>An <b>SDK</b> holds cross-compilers, binutils, host tools and CMake files. Zephyr v4.5.0 needs SDK 1.0.1 (file <code>zephyr/SDK_VERSION</code>). The <b>minimal</b> SDK has no toolchains; we add only RISC-V.</p><pre><code>RUN /opt/zephyr-sdk-\${ZEPHYR_SDK_VERSION}/setup.sh -t riscv64-zephyr-elf -c</code></pre><p><code>-t</code> installs one toolchain, <code>-c</code> registers the SDK for CMake. Result: <code>riscv64-zephyr-elf-gcc 14.3.0</code> runs on arm64 and makes RISC-V code. Image size: 2.33 GB.</p>`},
+{id:"build",s:"First build",body:`<pre><code>west build -p always -b esp32c3_supermini zephyr/samples/hello_world</code></pre><p>244 steps, 3.19 % of 4 MB flash, <code>esptool</code> makes <code>zephyr.bin</code>.</p><ul><li>In a Python traceback, read the <b>first</b> <code>Error:</code> line.</li><li><code>requirements-base.txt</code> = what a build needs. <code>requirements.txt</code> also has test and lint tools.</li><li><code>Python.h</code> missing = no <code>python3-dev</code>: pip cannot compile packages without a ready wheel.</li><li>ESP32 boards also need <code>esptool</code>. Quote it: <code>pip install "esptool>=5.0.2"</code>.</li></ul><span class="tag gotcha">Trap</span> Packages installed in a running container are gone after <code>exit</code>. Put them in the Dockerfile.`},
+{id:"nextpy",s:"Next: Python in image",next:true,body:`<p>Put <code>west==1.5.0</code>, <code>esptool==5.7.0</code> and <code>-r</code> with the <code>requirements-base.txt</code> URL at tag <code>v4.5.0</code> into the Dockerfile. pip reads a requirements file directly from a URL, so the list is pinned too.</p>`}
+];
+const cards=document.getElementById('cards'),nav=document.getElementById('nav'),s=document.getElementById('map');
+cards.innerHTML=L.map((x,i)=>`<article class="st${x.next?' next':''}" id="${x.id}"><h2><span class="dot">${i+1}</span>${x.s}</h2>${x.body}</article>`).join('');
+nav.innerHTML=L.map(x=>`<a href="#${x.id}">${x.s}</a>`).join('');
+const draw=()=>{const W=s.clientWidth,H=s.clientHeight,n=L.length,m=Math.max(24,W*.04),y=H*.42,narrow=W<620;
+let o=`<line x1="${m}" y1="${y}" x2="${W-m}" y2="${y}" stroke="#e6261f" stroke-width="12" stroke-linecap="round"/>`;
+L.forEach((x,i)=>{const cx=m+(W-2*m)*i/(n-1),up=i%2===0;
+o+=`<a href="#${x.id}"><circle cx="${cx}" cy="${y}" r="${narrow?9:12}" fill="${x.next?'none':'var(--bg)'}" stroke="${x.next?'var(--ink)':'#111418'}" stroke-width="5" ${x.next?'stroke-dasharray="4 3"':''}/>`;
+if(!narrow||i%2===0||x.next){const ty=up?y-28:y+42;o+=`<text x="${cx}" y="${ty}" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">${narrow?(i+1):x.s}</text>`}
+o+=`</a>`});
+o+=`<text x="${m}" y="${H-10}" font-size="13" fill="var(--mute)">Phase 1 · reproducible build</text>`;
+s.innerHTML=o};
+const ro=new ResizeObserver(draw);ro.observe(s);
+}
+</script>
+</body>
+</html>
