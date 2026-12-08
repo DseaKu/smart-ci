@@ -1,4 +1,4 @@
-#include <app_version.h>
+#include <zephyr/app_version.h>
 #include <zephyr/kernel.h>
 #include <zephyr/sys/printk.h>
 
