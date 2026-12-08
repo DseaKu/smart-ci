@@ -21,27 +21,35 @@ Rules:
 
 - [x] West workspace with `west.yml`. Zephyr pinned to one release tag. Module
       allowlist.
-- [ ] Minimal application: boot message with firmware version, simulated
-      temperature value.
-- [ ] Data module (filtering, formatting, thresholds) without hardware
-      dependency.
-- [ ] `Dockerfile`: base image pinned by digest, only the RISC-V toolchain,
+- [x] Minimal application: boot message with firmware version, die temperature
+      from the internal sensor (simulated value on `native_sim`), read in a loop.
+      Runs on the real board.
+- [x] Data module (milli-degree conversion, threshold) without hardware
+      dependency. Temperature source behind `temp_source.h`, selected in CMake.
+      Filtering and negative-value formatting are open (Phase 3, with tests).
+- [x] `Dockerfile`: base image pinned by digest, only the RISC-V toolchain,
       multi-arch (arm64 + amd64).
-- [ ] `scripts/build.sh <target>`: the same result locally and in CI.
-- [ ] Targets: ESP32-C3 SuperMini and `native_sim/native/64` (fallback:
-      `qemu_riscv32`).
-- [ ] Explain reproducibility: pinned versions, containers, `SOURCE_DATE_EPOCH`,
-      lock files.
+- [x] `scripts/build.sh <target>`: the same result locally and in CI. Proven:
+      the same `zephyr.bin` SHA256 on the arm64 build host and an amd64 runner.
+- [x] Targets: ESP32-C3 SuperMini and `native_sim/native/64`.
+- [x] `SOURCE_DATE_EPOCH` and explicit `BUILD_VERSION` / `APP_BUILD_VERSION`.
+- [ ] Explain reproducibility: pinned versions, containers, lock files, unpinned
+      `apt-get` packages. Write `docs/interview/phase-1.md`.
 
 ### Phase 2 – CI pipeline
 
 - [ ] `.gitlab-ci.yml` with the stages lint → build → test → package → release.
-- [ ] The same pipeline for GitHub Actions. Comparison in
-      `docs/ci-comparison.md`.
+- [x] GitHub Actions pipeline (`.github/workflows/ci.yml`): lint → build
+      matrix → smoke test → checksums → artifacts.
+- [ ] Comparison GitLab CI vs GitHub Actions in `docs/ci-comparison.md`.
+- [x] Lint: shellcheck.
 - [ ] Lint: clang-format check, cppcheck or clang-tidy, markdownlint, link
       check.
-- [ ] Build matrix for both targets.
-- [ ] Caching (toolchain, ccache). Build time before and after in the README.
+- [x] Build matrix for both targets (`fail-fast: false`).
+- [x] Caching: Docker layers (`type=gha`) and the west workspace (key: hash of
+      `west.yml`). First run 4 min 32 s, cached run 2 min 3 s.
+- [ ] ccache. Build time before and after in the README.
+- [ ] Pin the GitHub Actions by commit SHA.
 
 ### Phase 3 – Automated tests
 
@@ -90,8 +98,12 @@ Rules:
 | HIL runner           | Home server (Phase 4)                                                        |
 | Repositories         | GitHub `DseaKu/smart-ci` (private for now), GitLab mirror later              |
 
-Workflow: write the code on the Mac. Copy it to the build host with `rsync`. Run
-`scripts/build.sh` on the build host over SSH.
+Workflow: write the code on the Mac and push it. On the build host, run
+`git pull` (read-only deploy key) and `scripts/build.sh <target>`. Flash from
+the Mac with `esptool`, because the phone gives no USB power to the board.
+
+The interview sprint (2026-12-08) is documented in
+[after-interview.md](after-interview.md).
 
 ## Decisions
 
@@ -129,12 +141,20 @@ that.
 - Types: `feat`, `fix`, `docs`, `build`, `ci`, `test`, `refactor`, `chore`.
 - Small commits. Push only after review.
 
+## Closed risks
+
+| Risk                                          | Result                                                    |
+| --------------------------------------------- | --------------------------------------------------------- |
+| `native_sim` on an arm64 host is not verified | Works with `native_sim/native/64`. Run it in the image (glibc). |
+| Zephyr may have no dedicated SuperMini board  | Board `esp32c3_supermini` exists in Zephyr v4.5.0.        |
+
 ## Open risks
 
 | Risk                                             | Plan                                                                                        |
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------- |
-| `native_sim` on an arm64 host is not verified    | Test it in Phase 1. Fallback: `qemu_riscv32` or `qemu_x86`.                                 |
-| Zephyr may have no dedicated SuperMini board     | Check `west boards`. Fallback: `esp32c3_devkitm` + overlay for the USB-Serial-JTAG console. |
+| Phone gives no USB power (VBUS) to the board     | Flash from the Mac now. HIL runner on the home server (Phase 4), or a powered USB hub.      |
+| Shallow CI clone changes `git describe` output   | Versions passed explicitly in `build.sh`.                                                   |
+| `apt-get` packages in the image are not pinned   | Pin versions or use `snapshot.ubuntu.com`.                                                  |
 | Phone has no fan: thermal throttling             | Accept slower builds. Use ccache.                                                           |
 | Phone on permanent charge: battery wear          | Use a charge limit if available.                                                            |
 | Hosted CI runners are amd64, build host is arm64 | Multi-arch image with `docker buildx`.                                                      |

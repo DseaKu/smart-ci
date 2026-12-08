@@ -25,6 +25,7 @@ Short answers, each linked to smart-ci. Say the **bold** words.
 | `SOURCE_DATE_EPOCH`? | A standard environment variable. Build tools use it instead of the current time. Set it to the commit time (`git log -1 --format=%ct`), then two builds of one commit give the same bytes. |
 | Lock file? | A file with the **exact resolved versions** of all dependencies, incl. transitive ones, often with hashes (`pip-compile --generate-hashes`, `package-lock.json`, `Cargo.lock`). `west.yml` with SHAs is similar. |
 | How do you prove reproducibility? | Build twice (two machines or clean containers) and compare the **SHA256** of the binaries. |
+| **My proof** | Same commit, built on the arm64 phone and on an amd64 CI runner: first **different** hashes. A `strings` diff showed a `__DATE__`/`__TIME__` stamp and a version banner from `git describe` (the shallow CI clone had no tags). Fix in `build.sh`: `SOURCE_DATE_EPOCH` = commit time, explicit `-DBUILD_VERSION` / `-DAPP_BUILD_VERSION`. Result: `zephyr.bin` **identical** (`c15e762b…`) on both hosts. `native_sim` stays different – correct, it is x86-64 vs arm64 machine code. |
 
 ## 3. Docker
 

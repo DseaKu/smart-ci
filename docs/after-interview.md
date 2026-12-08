@@ -20,14 +20,17 @@ Show the sprint changes: `git diff ad17df1..HEAD --stat`
 - [ ] `scripts/ws_init.sh`: a bash function, `"$@"`, `west update --narrow -o=--depth=1`.
 - [ ] `scripts/run_native_sim.sh`: `-stop_at`, `tee`, `grep -q` as a test, why the program runs in the image.
 - [ ] `docs/interview/cheatsheet.md`: each line must be in your own words.
+- [ ] `scripts/build.sh` (commit `aec1a54`): `SOURCE_DATE_EPOCH`, `-DBUILD_VERSION`,
+      `-DAPP_BUILD_VERSION`, `git describe --dirty`, the `--` after `west build`.
+      Result: the same `zephyr.bin` hash on arm64 and amd64.
 - [ ] Everything that comes later in the sprint (ztest/twister test).
 
 Good exercise: delete a file, write it again from memory, compare with `git diff`.
 
 ## Phase 1 items that are still open
 
-- [ ] Reproducibility concepts: unpinned `apt-get`, `SOURCE_DATE_EPOCH`, lock files.
-- [ ] Prove reproducibility: build twice, compare SHA256.
+- [ ] Reproducibility concepts: unpinned `apt-get`, lock files.
+- [ ] Add the hash comparison as a CI job (build on two runners, compare SHA256).
 - [ ] `docs/roadmap.md`: checkboxes and risks (SuperMini OK, `native_sim` works on arm64,
       the phone gives no USB power to the board).
 - [ ] `docs/interview/phase-1.md`: 3 questions, answer them first.
