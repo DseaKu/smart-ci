@@ -1,26 +1,6 @@
 {
   "permissions": {
     "deny": [
-      "Edit(./src/**)",
-      "Edit(./include/**)",
-      "Edit(./lib/**)",
-      "Edit(./boards/**)",
-      "Edit(./tests/**)",
-      "Edit(./scripts/**)",
-      "Edit(./docker/**)",
-      "Edit(./Dockerfile)",
-      "Edit(./west.yml)",
-      "Edit(./CMakeLists.txt)",
-      "Edit(./Kconfig)",
-      "Edit(./prj.conf)",
-      "Edit(./*.overlay)",
-      "Edit(./*.conf)",
-      "Edit(./.gitlab-ci.yml)",
-      "Edit(./.github/**)",
-      "Edit(./Jenkinsfile)",
-      "Edit(./README.md)",
-      "Edit(./docs/*.md)",
-      "Edit(./docs/adr/**)",
       "Edit(./CLAUDE.md)",
       "Edit(./.claude/**)"
     ]
