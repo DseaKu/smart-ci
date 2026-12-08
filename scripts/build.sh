@@ -15,12 +15,12 @@ TARGET="$1"
 
 case "${TARGET}" in
 esp32c3) BOARD="esp32c3_supermini" ;;
+native_sim) BOARD="native_sim/native/64" ;;
 *)
     echo "unknown target: ${TARGET}" >&2
     exit 1
     ;;
 esac
-
 echo "building ${TARGET} (board: ${BOARD})"
 
 docker run --rm \
