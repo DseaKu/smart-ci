@@ -97,7 +97,16 @@ case "\${TARGET}" in esp32c3) BOARD="esp32c3_supermini" ;; *) exit 1 ;; esac
 docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \\
   -v "\${WS_DIR}:/ws" -w /ws smart-ci-build \\
   west build -p always -b "\${BOARD}" -d "smart-ci/build/\${TARGET}" smart-ci</code></pre><ul><li>One command for you, the phone and CI: <code>scripts/build.sh esp32c3</code>.</li><li>Exit code <code>0</code> = success, non-zero = failure. CI reads only this number.</li><li>The script finds its folders from <code>$0</code>, not from <code>pwd</code>.</li><li><code>--user</code> makes build files belong to you, not root.</li></ul><span class="tag gotcha">Trap</span> Files made by root in a container stay root-owned on the host. Git then refuses them ("dubious ownership"). <code>west -vv</code> shows the real error.`},
-{id:"nextsensor",s:"Next: read the sensor",next:true,body:`<p>Fetch a sample, convert it to milli-degrees, check the threshold with <code>sensor_data</code>, and print it in a loop.</p>`}
+{id:"sensor",s:"Sensor on hardware",body:`<p><code>sensor_sample_fetch()</code> measures now; <code>sensor_channel_get(dev, SENSOR_CHAN_DIE_TEMP, &amp;val)</code> reads one channel. <code>val1</code> = integer part, <code>val2</code> = millionths. "Die" = the chip itself.</p><pre><code>scp poci:…/build/esp32c3/zephyr/zephyr.bin .
+pipx run esptool==5.7.0 --chip esp32c3 --port /dev/cu.usbmodem3101 write-flash 0x0 zephyr.bin
+pipx run --spec pyserial==3.5 pyserial-miniterm /dev/cu.usbmodem3101 115200</code></pre><ul><li>Same esptool version on the Mac as in the image.</li><li>The die warms up after start (28.8 → 31.8 °C). Printed precision is not measured precision: the fraction stays <code>.799</code>.</li><li>The phone gives no USB power (VBUS) to the board: LED off.</li></ul><span class="tag gotcha">Trap</span> The board boots before the monitor opens, and RST disconnects the USB-Serial-JTAG port. HIL tests must reset, wait for the port, then read.`},
+{id:"sim",s:"native_sim",body:`<p><code>native_sim/native/64</code> builds the app as a Linux program for the host. It works on arm64.</p><p>A thin <b>hardware abstraction</b> keeps <code>main.c</code> board-independent: <code>temp_source.h</code> with two implementations, selected in CMake:</p><pre><code>if(CONFIG_BOARD_NATIVE_SIM)
+  target_sources(app PRIVATE src/temp_source_sim.c)
+else()
+  target_sources(app PRIVATE src/temp_source_esp32.c)
+endif()</code></pre><pre><code>docker run --rm -v ~/projects/smart-ws:/ws -w /ws smart-ci-build \\
+  smart-ci/build/native_sim/zephyr/zephyr.exe -stop_at=10</code></pre><span class="tag gotcha">Trap</span> <code>zephyr.exe</code> is linked against the container glibc. It does not run on the musl host ("check the interpreter"). Run it in the image. <code>-stop_at</code> ends the run by itself, as CI needs.`},
+{id:"nextwrap",s:"Next: Phase 1 review",next:true,body:`<p>Reproducibility concepts (pinned versions, containers, <code>SOURCE_DATE_EPOCH</code>, lock files), roadmap update, interview questions in <code>docs/interview/phase-1.md</code>.</p>`}
 ];
 const cards=document.getElementById('cards'),nav=document.getElementById('nav'),s=document.getElementById('map');
 cards.innerHTML=L.map((x,i)=>`<article class="st${x.next?' next':''}" id="${x.id}"><h2><span class="dot">${i+1}</span>${x.s}</h2>${x.body}</article>`).join('');
