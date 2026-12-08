@@ -1,0 +1,86 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Least privilege: the jobs only read the repo
+permissions:
+  contents: read
+
+# A new push cancels the old run of the same branch
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck
+        run: shellcheck scripts/*.sh
+
+  build:
+    needs: lint
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [esp32c3, native_sim]
+    steps:
+      # The repo goes to <workspace>/smart-ci, the west workspace is its parent
+      - uses: actions/checkout@v4
+        with:
+          path: smart-ci
+
+      - uses: docker/setup-buildx-action@v3
+
+      # Same Dockerfile as on the build host; layers cached in the GitHub cache
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: smart-ci
+          tags: smart-ci-build
+          load: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # Zephyr and modules change only when west.yml changes
+      - name: Cache west workspace
+        uses: actions/cache@v4
+        with:
+          path: |
+            .west
+            zephyr
+            modules
+          key: west-${{ hashFiles('smart-ci/west.yml') }}
+
+      - name: West init and update
+        run: smart-ci/scripts/ws_init.sh
+
+      - name: Build ${{ matrix.target }}
+        run: smart-ci/scripts/build.sh ${{ matrix.target }}
+
+      - name: Smoke test
+        if: matrix.target == 'native_sim'
+        run: smart-ci/scripts/run_native_sim.sh
+
+      - name: Checksums
+        working-directory: smart-ci/build/${{ matrix.target }}/zephyr
+        run: |
+          find . -maxdepth 1 \( -name zephyr.bin -o -name zephyr.exe -o -name zephyr.elf \) \
+            -exec sha256sum {} + | tee SHA256SUMS
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware-${{ matrix.target }}
+          path: |
+            smart-ci/build/${{ matrix.target }}/zephyr/zephyr.bin
+            smart-ci/build/${{ matrix.target }}/zephyr/zephyr.exe
+            smart-ci/build/${{ matrix.target }}/zephyr/zephyr.elf
+            smart-ci/build/${{ matrix.target }}/zephyr/SHA256SUMS
+            smart-ci/build/${{ matrix.target }}/console.log
+          if-no-files-found: warn
