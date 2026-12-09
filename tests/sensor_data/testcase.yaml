@@ -1,0 +1,8 @@
+# Read by twister: which tests exist and where they run
+tests:
+  smart_ci.sensor_data:
+    platform_allow:
+      - native_sim/native/64
+    integration_platforms:
+      - native_sim/native/64
+    tags: unit
