@@ -73,6 +73,13 @@ jobs:
         run: |
           find . -maxdepth 1 \( -name zephyr.bin -o -name zephyr.exe -o -name zephyr.elf \) \
             -exec sha256sum {} + | tee SHA256SUMS
+          # Show the hashes on the run summary page, no download needed
+          {
+            echo "### SHA256 – ${{ matrix.target }}"
+            echo '```'
+            cat SHA256SUMS
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
         with:
